@@ -1,0 +1,21 @@
+# Full reproduction dependencies for the scripts/ pipeline.
+# The core `demos` package itself only needs the five libraries in requirements.txt.
+# Install this file to run every script under scripts/ (single-cell analysis,
+# gradient boosting, SHAP, and the publication figure pipeline).
+#
+#   pip install -r requirements-repro.txt
+#   pip install -e .
+#
+-r requirements.txt
+
+# Single-cell analysis (pseudotime / generalizability scripts)
+scanpy>=1.9
+anndata>=0.8
+
+# Machine learning and interpretation
+scikit-learn>=1.0
+xgboost>=1.5
+shap>=0.40
+
+# Plotting
+matplotlib>=3.4
