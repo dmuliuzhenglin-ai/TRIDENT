@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets / credentials (never commit)
+config/
+*jwt*
+*.token
+.env
+*.key
+
+# Large data (downloaded separately; see manuscript Table 1).
+# Ignore everything under data/ by default...
+data/*
+# ...but keep the small, curated signature genesets (plain gene lists).
+!data/reference/
+data/reference/*
+!data/reference/genesets/
+data/reference/genesets/*
+!data/reference/genesets/*.txt
+*.h5ad
+*.csv.gz
+*.rds
+*.RData
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
