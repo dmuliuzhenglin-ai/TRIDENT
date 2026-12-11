@@ -25,10 +25,13 @@ effect of circulating iron or copper on epilepsy.
 │   ├── run_all.ps1   End-to-end Windows driver
 │   └── debug/        One-off probes and exploratory scripts (kept for the record)
 ├── data/reference/genesets/  Curated signature gene lists (small text files)
-├── docs/             Documentation page
+├── docs/             Online demo (index.html), help/tutorial (help.html), sample CSV
 ├── examples/
-│   ├── TRIDENT_web_demo.html  Zero-backend interactive demo (open in a browser)
-│   └── demo_data.json        Small example data for the demo
+│   ├── sample_expression.csv  Cells x genes sample for the CLI / container
+│   ├── TRIDENT_web_demo.html  Standalone zero-backend interactive demo
+│   └── demo_data.json         Small example data for the demo
+├── Dockerfile         Container build for the standalone `decide` CLI
+├── .github/workflows/container.yml  Builds and pushes the image to GHCR
 ├── pyproject.toml          Package metadata and build configuration
 ├── requirements.txt        Minimal dependencies for the core package
 ├── requirements-repro.txt  Full dependencies for the scripts/ pipeline
@@ -59,6 +62,30 @@ This also exposes a command-line entry point:
 ```bash
 python -m demos decide --input expression.csv --raw --interventions --output decision.csv
 ```
+
+## Run with a container (zero install)
+
+A cross-platform image (Linux, macOS, Windows; amd64 and arm64) is built
+automatically and published to the GitHub Container Registry. It contains only
+the lightweight `decide` path (numpy/pandas; no torch).
+
+```bash
+# pull the image
+docker pull ghcr.io/dmuliuzhenglin-ai/trident:latest
+
+# one-command trial on the bundled sample
+docker run --rm -v "$(pwd):/data" ghcr.io/dmuliuzhenglin-ai/trident:latest \
+  decide --input /sample/sample_expression.csv --raw \
+  --output /data/sample_decision.csv --interventions
+
+# analyse your own cells x genes matrix placed in the current directory
+docker run --rm -v "$(pwd):/data" ghcr.io/dmuliuzhenglin-ai/trident:latest \
+  decide --input /data/expression.csv --raw --output /data/decision.csv
+```
+
+Podman is identical — replace `docker` with `podman`. With no arguments the
+image prints the CLI help. Input format and every output field are explained in
+the English help page (`docs/help.html`).
 
 ## Quick start (Python API)
 
@@ -133,9 +160,12 @@ $env:OPENGWAS_JWT_PATH = "C:\path\to\your\opengwas_jwt.txt"
 
 ## Interactive web demo
 
-`examples/TRIDENT_web_demo.html` is a static, zero-backend page that runs entirely
-in the browser. Open it directly, or host it for free on GitHub Pages. No server
-or login is needed.
+The online demo is hosted over HTTPS at **https://trident-893.pages.dev/** and
+needs no login or registration. The same zero-backend page is available locally
+at `docs/index.html` (and `examples/TRIDENT_web_demo.html`); it runs entirely in
+the browser. The English help/tutorial, including how to interpret the results,
+is at `docs/help.html`, and the container image is at
+`ghcr.io/dmuliuzhenglin-ai/trident`.
 
 ## Scope and limits
 
@@ -155,10 +185,17 @@ or login is needed.
 The archived code snapshot is permanently deposited on Zenodo and can be cited
 as:
 
-> Zhenglin Liu. dmuliuzhenglin-ai/TRIDENT: v0.6.1. Zenodo.
-> https://doi.org/10.5281/zenodo.25049967
+> Zhenglin Liu. dmuliuzhenglin-ai/TRIDENT. Zenodo.
+> https://doi.org/10.5281/zenodo.25049966
 
 Citation details for the accompanying manuscript will be added on publication.
+
+## Maintenance
+
+The web service, container image and Python package will be maintained for at
+least five years from publication, including dependency and security updates and
+keeping the online demo operational. Bug reports and issues are tracked on the
+GitHub repository.
 
 ## License
 
