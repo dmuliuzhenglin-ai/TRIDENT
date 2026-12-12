@@ -63,15 +63,17 @@ pre code{background:none;color:inherit;padding:0}
 <header class="top">
   <div class="wrap">
     <h1>TRIDENT <span style="font-size:15px;font-weight:400;opacity:.85">Death-Mode decision System v0.6.0</span></h1>
-    <p>An interpretable, fully computational framework that turns single-cell expression into a per-cell death-mode decision — cuproptosis, disulfidptosis or ferroptosis — with three original estimators (random-set partial-identification, a structural trade-off parameter, stoichiometrically-constrained optimal transport), a learnable model, simulation benchmark, uncertainty and identifiability analysis, counterfactual interventions, conformal prediction and a differentiable engine. No wet-lab experiment required.</p>
+    <p>TRIDENT is a disease-agnostic, general regulated-cell-death (RCD) decision engine. It accepts <strong>any cells&times;genes expression matrix</strong> (single-cell, bulk-tissue or spatial-spot rows) and returns a per-row death-mode decision — cuproptosis, disulfidptosis or ferroptosis — with three original estimators (random-set partial-identification, a structural trade-off parameter, stoichiometrically-constrained optimal transport), a learnable model, simulation benchmark, uncertainty and identifiability analysis, counterfactual interventions, conformal prediction and a differentiable engine. No wet-lab experiment is required, and no disease label is assumed: the disease datasets shown on this page (microglial lipid-droplet accumulation, epilepsy/TLE, Alzheimer's disease and spinal-cord injury) are clearly-labeled <a href="#usecases">use cases / case studies</a> that demonstrate the engine. The package's estimators are now unified under one named core algorithm, <strong>IPFA (Identifiability-aware Partial Fate Allocation)</strong> &mdash; a structural sharp partial-identification set with end-to-end conformal coverage and a minimum-cost identifying experiment design (see <a href="#ipfa">IPFA method</a>).</p>
     <nav class="tabs">
       <a href="#lab">Interactive lab</a>
+      <a href="#usecases">Use cases</a>
       <a href="#evidence">Evidence</a>
       <a href="#algorithms">New algorithms</a>
       <a href="#robustness">Robustness &amp; translation</a>
       <a href="#validation">Validation (WP8)</a>
       <a href="#methods">Methods upgrades (WP9)</a>
       <a href="#original">Original algorithms (WP10)</a>
+      <a href="#ipfa">IPFA method</a>
       <a href="#run">Run / container</a>
       <a href="#about">Scope &amp; limits</a>
       <a href="help">Help &amp; tutorial</a>
@@ -82,7 +84,7 @@ pre code{background:none;color:inherit;padding:0}
 <!-- ===== Interactive lab ===== -->
 <section id="lab" class="wrap">
   <h2>Interactive in-silico intervention lab</h2>
-  <p class="sub">A real high-FR human microglial cell (baseline P_cupro = 0.424). Apply a perturbation; the death probabilities are recomputed in your browser with the same softmax model used in the Python package.</p>
+  <p class="sub">Bundled case-study example — a high-FR human microglial cell from the Alzheimer's-brain / LDAM use case (baseline P_cupro = 0.424). Apply a perturbation; the death probabilities are recomputed in your browser with the same softmax model used in the Python package. The same live lab works on any cells&times;genes matrix supplied through the CLI or container.</p>
   <div class="card">
     <div class="btns" id="ivbtns"></div>
     <div class="range-row">
@@ -100,10 +102,24 @@ pre code{background:none;color:inherit;padding:0}
   </div>
 </section>
 
+<!-- ===== Use cases / case studies ===== -->
+<section id="usecases" class="wrap">
+  <h2>Use cases / case studies</h2>
+  <p class="sub">TRIDENT is a general RCD decision engine for any cells&times;genes matrix. The pre-computed charts and the interactive lab below are demonstrations on real disease datasets; these case studies validate and illustrate the engine and are not prerequisites for using it on your own data.</p>
+  <div class="card">
+    <ul class="notes">
+      <li><strong>Case study 1 — microglial lipid-droplet accumulation (LDAM) in Alzheimer's-disease brain.</strong> Human GSE138852 (AD-brain scRNA; microglial subset) supplies the primary FR–cupro coupling, SHAP drivers, pseudotime, integrated-gradient and ligand–receptor results shown below.</li>
+      <li><strong>Case study 2 — spinal-cord injury (mouse) external validation.</strong> GSE162610 (mouse spinal-cord-injury scRNA) applies the identical pipeline across all cell types; the 23-cell-type generalizability chart below combines the two cohorts and is evidence of broad applicability rather than a microglia-specific finding.</li>
+      <li><strong>Case study 3 — epilepsy / temporal lobe epilepsy (TLE).</strong> GSE301260 (rat status-epilepticus Visium), GSE288888 (human TLE hippocampus Visium), PXD064519 and PXD068312 (TLE proteomics), MTBLS8856 (TLE brain lipidomics) and FinnGen R10 (epilepsy/status-epilepticus GWAS for the MR engine) are documented in the README and reproduced by the <code>scripts/</code> pipeline.</li>
+      <li><strong>Your own data.</strong> Run the same engine on any matrix with the zero-install container or <code>pip install demos-death</code> (see <a href="#run">Run / container</a> and the <a href="help">Help &amp; tutorial</a>).</li>
+    </ul>
+  </div>
+</section>
+
 <!-- ===== Evidence ===== -->
 <section id="evidence" class="wrap">
   <h2>Evidence across the computational work packages</h2>
-  <p class="sub">All values are pre-computed from the real analysis outputs (GSE138852 human microglia; GSE162610 mouse validation).</p>
+  <p class="sub">All values are pre-computed from the real analysis outputs of the bundled disease case studies (human GSE138852 AD-brain microglial cohort; mouse GSE162610 spinal-cord-injury validation cohort). These demonstrate the general engine and are not required inputs for your own analyses.</p>
   <div class="grid2">
     <div class="card"><div id="valChart" class="chart"></div></div>
     <div class="card"><div id="shapChart" class="chart"></div></div>
@@ -118,7 +134,7 @@ pre code{background:none;color:inherit;padding:0}
 <!-- ===== New algorithms (v0.2) ===== -->
 <section id="algorithms" class="wrap">
   <h2>New algorithmic contributions (v0.2.0)</h2>
-  <p class="sub">Four formal computational components added to the TRIDENT package, run on the real human and mouse cohorts.</p>
+  <p class="sub">Four formal computational components added to the TRIDENT package, demonstrated on the real human and mouse case-study cohorts (see Use cases).</p>
   <div class="grid2">
     <div class="card"><div id="allocChart" class="chart"></div></div>
     <div class="card"><div id="icpAceChart" class="chart"></div></div>
@@ -135,7 +151,7 @@ pre code{background:none;color:inherit;padding:0}
 <!-- ===== Robustness & translation (v0.3) ===== -->
 <section id="robustness" class="wrap">
   <h2>Robustness, causality and translation (v0.3.0)</h2>
-  <p class="sub">Hierarchical mixed models and sample-level inference address pseudoreplication; the GRN and ligand-receptor analyses connect the coupling to a regulator and to intercellular signalling; DGIdb maps repurposing candidates.</p>
+  <p class="sub">Hierarchical mixed models and sample-level inference address pseudoreplication; in the case-study cohorts the GRN and ligand-receptor analyses connect the FR–cupro coupling to a regulator and to intercellular signalling; DGIdb maps repurposing candidates. The same machinery applies to any cells&times;genes matrix.</p>
   <div class="grid2">
     <div class="card"><div id="lmmChart" class="chart"></div></div>
     <div class="card"><div id="cmpChart" class="chart"></div></div>
@@ -149,7 +165,7 @@ pre code{background:none;color:inherit;padding:0}
 <!-- ===== Validation WP8 (v0.4) ===== -->
 <section id="validation" class="wrap">
   <h2>Negative controls, benchmark, perturbation and MR (v0.4.0)</h2>
-  <p class="sub">Real-data negative controls and a head-to-head benchmark; an independent FDX1-knockdown experiment confirms the predicted direction; the two-sample MR/colocalisation engine is validated on a known-causal instrument (real GWAS pending access).</p>
+  <p class="sub">Case-study validation: real-data negative controls and a head-to-head benchmark; an independent FDX1-knockdown experiment confirms the predicted direction; the two-sample MR/colocalisation engine is validated on a known-causal instrument (real GWAS pending access). The benchmark and engines are generic and can be re-run on any dataset.</p>
   <div class="grid2">
     <div class="card"><div id="wp8ncChart" class="chart"></div></div>
     <div class="card"><div id="wp8benchChart" class="chart"></div></div>
@@ -188,10 +204,31 @@ pre code{background:none;color:inherit;padding:0}
   </div>
 </section>
 
+<!-- ===== IPFA unified method ===== -->
+<section id="ipfa" class="wrap">
+  <h2>IPFA: Identifiability-aware Partial Fate Allocation</h2>
+  <p class="sub">The unified core algorithm. Instead of forcing a point label, IPFA returns the structural <em>sharp identified set</em> of each fate probability, conformalizes it end-to-end, and recommends the minimum perturbation that makes the fate identifiable. It is disease-agnostic; the charts below use the same simulated gold standard and the real GSE343704 data as the Python package.</p>
+  <div class="card">
+    <h3 style="margin-top:0">End-to-end pipeline</h3>
+    <ul class="notes">
+      <li><strong>M1&ndash;M2.</strong> Signature scores &rarr; structural discrete-choice anchor <code>p_hat = softmax(L)</code>.</li>
+      <li><strong>M3.</strong> Sharp identified set <code>[lo, hi]</code> = exact LP extrema under the simplex, L1 anchoring (budget &rho;), monotonicity and stoichiometric constraints.</li>
+      <li><strong>M4.</strong> Constrained LP keeps each cell inside its box while anchoring the global fate shares (mass conservation).</li>
+      <li><strong>M5.</strong> Conformal quantile Q expands the box so <code>P(truth in box) &ge; 1&minus;&alpha;</code> under exchangeability.</li>
+      <li><strong>M6.</strong> Value-of-information: the cheapest perturbation attaining the highest identified fraction.</li>
+    </ul>
+  </div>
+  <div class="grid2">
+    <div class="card"><div id="ipfaCovChart" class="chart"></div></div>
+    <div class="card"><div id="ipfaWidthChart" class="chart"></div></div>
+  </div>
+  <div class="card"><div id="ipfaVoiChart" class="chart"></div></div>
+</section>
+
 <!-- ===== Run / container ===== -->
 <section id="run" class="wrap">
   <h2>Run TRIDENT on your own data</h2>
-  <p class="sub">A standalone, cross-platform tool. No login, no data upload — everything runs locally. Use the zero-install container or install the Python package; the bundled sample runs in one command.</p>
+  <p class="sub">A standalone, cross-platform tool for any cells&times;genes matrix. No login, no data upload — everything runs locally. Use the zero-install container or install the Python package; the bundled sample runs in one command.</p>
   <div class="runmeta">
     <span class="badge"><strong>License:</strong> MIT</span>
     <span class="badge"><strong>Login required:</strong> No</span>
@@ -223,12 +260,12 @@ demos decide --input my_expression.csv --raw --output decision.csv --interventio
   <div class="card">
     <ul class="notes">
       <li><strong>Zero-backend demo.</strong> This page runs entirely in the browser and is served over HTTPS; no server or login is needed. Charts use pre-computed results, while the intervention lab executes the actual softmax decision logic live. To analyse your own data, use the standalone package or the zero-install container (see Run / container).</li>
-      <li><strong>Causal direction is not identifiable</strong> from cross-sectional observational data: PC and NOTEARS disagree. Only the FR–cupro conditional dependency is claimed; the direction is a testable prediction awaiting intervention.</li>
-      <li><strong>Composition effects.</strong> Bulk proteomics and mixed Visium spots reflect cell-type composition (e.g. neuron loss in sclerotic hippocampus) and cannot test the intracellular microglial mechanism.</li>
+      <li><strong>Causal direction is not identifiable</strong> from cross-sectional observational data (as in the case-study cohorts): PC and NOTEARS disagree. Only the FR–cupro conditional dependency is claimed for those data; the direction is a testable prediction awaiting intervention. This limit applies to any observational matrix, not only to the disease use cases.</li>
+      <li><strong>Composition effects.</strong> Bulk proteomics and mixed spatial (Visium) spots reflect cell-type composition (for example, neuron loss in sclerotic hippocampal tissue from the TLE case study) and cannot test the intracellular death-mode mechanism in purified cells. This is a general compositional caveat, not a disease-specific claim about TRIDENT.</li>
       <li><strong>Hierarchy.</strong> The cross-sectional trade-off and the time-resolved dynamics operate at different levels and are not interchangeable.</li>
       <li><strong>Conformal scope.</strong> Without external labels the conformal sets quantify the model's own confidence/consistency (labels are its dominant assignments); the same calibrated code meets the nominal coverage on independent labels, where the guarantee becomes a true accuracy guarantee.</li>
       <li><strong>Mendelian randomisation / colocalisation.</strong> The IVW / MR-Egger / weighted-median / Wakefield-ABF colocalisation engine is implemented and recovers a known causal effect on a synthetic instrument (PP.H4=0.986). A scientific result still requires real, harmonised GWAS summary statistics (OpenGWAS needs a token); outcome effects are never fabricated.</li>
-      <li><strong>Identifiability (WP9).</strong> The formal audit marks consistency, full rank, positivity and gate identification as satisfied, but temporal ordering as violated and conditional exchangeability as unverifiable. Hence the data identify the FR–cupro conditional association, not a causal effect magnitude or its direction; the FR→cupro arrow stays a testable prediction.</li>
+      <li><strong>Identifiability (WP9).</strong> The formal audit marks consistency, full rank, positivity and gate identification as satisfied, but temporal ordering as violated and conditional exchangeability as unverifiable. Hence the case-study data identify the FR–cupro conditional association, not a causal effect magnitude or its direction; the FR→cupro arrow stays a testable prediction.</li>
       <li><strong>Originality scope (WP10).</strong> The three new estimators are original for this mechanistic setting but do not invent new probability theory: random-set/belief, structural discrete-choice and optimal-transport foundations pre-exist. Negative findings are kept — the gate kink is not detectable (F=1.55) and the OT gate constraint is non-binding — rather than tuned away.</li>
     </ul>
   </div>
@@ -313,7 +350,7 @@ const shapData=[["Nfe2l2",1.261],["Nlrp3",0.631],["Actb",0.533],["Slc7a11",0.451
  ["Gpx4",0.417],["Actr2",0.413],["Gls",0.409],["Cyfip1",0.403],["Rac1",0.402],
  ["Rac2",0.401],["Fth1",0.387],["Wasf2",0.383],["Actr3",0.381],["Slc3a2",0.363],["Abi1",0.336]];
 echarts.init(document.getElementById("shapChart")).setOption({
-  title:{text:"XGBoost/SHAP drivers (mouse)",textStyle:{fontSize:13}},
+  title:{text:"XGBoost/SHAP drivers — mouse case-study cohort",textStyle:{fontSize:13}},
   tooltip:{trigger:"axis"},grid:{left:78,right:24,top:48,bottom:30},
   xAxis:{type:"value",name:"sum |SHAP|"},
   yAxis:{type:"category",data:shapData.map(d=>d[0]).reverse()},
@@ -328,7 +365,7 @@ const genRaw=[["H:oligo",0.232,1],["H:astro",0.304,1],["H:OPC",0.227,1],["H:unID
  ["M:Astrocyte",0.223,1],["M:Fibroblast",0.244,1],["M:Neuron",-0.084,0],["M:Lymphocyte",0.153,1]];
 genRaw.sort((a,b)=>a[1]-b[1]);
 echarts.init(document.getElementById("genChart")).setOption({
-  title:{text:"FR–cupro coupling across 23 cell types (20 FDR-significant; 96% positive)",textStyle:{fontSize:13}},
+  title:{text:"Broad applicability across 23 cell types: FR–cupro coupling (20 FDR-significant; 96% positive)",textStyle:{fontSize:13}},
   tooltip:{trigger:"axis"},grid:{left:118,right:30,top:52,bottom:34},
   xAxis:{type:"value",name:"within-cell-type Spearman"},
   yAxis:{type:"category",data:genRaw.map(d=>d[0]),axisLabel:{fontSize:11}},
@@ -356,7 +393,7 @@ function drawPT(cohort){
       {name:"ferro",type:"line",smooth:true,itemStyle:{color:"#2C7FB8"},data:rows.map(r=>[r[0],r[3]])}]});
 }
 const ptb=document.getElementById("ptbtns");
-[["human","Human (GSE138852)"],["mouse","Mouse (GSE162610)"]].forEach((c,i)=>{
+[["human","Human case study (GSE138852)"],["mouse","Mouse case study (GSE162610)"]].forEach((c,i)=>{
   const b=document.createElement("button");
   b.className="iv"+(i===0?" active":"");b.textContent=c[1];
   b.onclick=()=>{document.querySelectorAll("#ptbtns .iv").forEach(x=>x.classList.remove("active"));
@@ -379,7 +416,7 @@ echarts.init(document.getElementById("allocChart")).setOption({
 const doVals=[-2,-1.5,-1,-0.5,0,0.5,1,1.5,2];
 const aceVals=[-0.0897,-0.0673,-0.0449,-0.0224,0,0.0224,0.0449,0.0673,0.0897];
 echarts.init(document.getElementById("icpAceChart")).setOption({
-  title:{text:"B. do(FR) ACE on cupro liability (stable set: FR, LDAM)",textStyle:{fontSize:13}},
+  title:{text:"B. do(FR) ACE on cupro liability — case-study DAG (stable set: FR, lipid-load node)",textStyle:{fontSize:13}},
   tooltip:{trigger:"axis",valueFormatter:v=>v.toFixed(4)},
   grid:{left:58,right:20,top:52,bottom:38},
   xAxis:{type:"value",name:"do(FR), SD"},
@@ -668,6 +705,37 @@ echarts.init(document.getElementById("wp10sharpChart")).setOption({
   data:[{value:0.501,itemStyle:{color:"#41B6C4"}},
         {value:0.353,itemStyle:{color:"#2C7FB8"}},
         {value:0.893,itemStyle:{color:"#88419D"}}]}]});
+
+// ===== IPFA unified method charts =====
+echarts.init(document.getElementById("ipfaCovChart")).setOption({
+  title:{text:"M5 conformal coverage (gold standard)",textStyle:{fontSize:13}},
+  tooltip:{trigger:"axis"},grid:{left:58,right:18,top:52,bottom:42},
+  legend:{top:24,right:8,textStyle:{fontSize:11}},
+  xAxis:{type:"category",data:["0.80","0.90","0.95"],name:"target"},
+  yAxis:{type:"value",min:0.75,max:1.0,name:"coverage"},
+  series:[
+    {name:"target",type:"bar",data:[0.80,0.90,0.95],itemStyle:{color:"#BDBDBD"}},
+    {name:"empirical",type:"bar",data:[0.823,0.900,0.960],itemStyle:{color:"#2C7FB8"}}]});
+
+echarts.init(document.getElementById("ipfaWidthChart")).setOption({
+  title:{text:"M3 sharp width vs budget rho",textStyle:{fontSize:13}},
+  tooltip:{trigger:"axis"},grid:{left:58,right:20,top:52,bottom:42},
+  xAxis:{type:"category",data:["0","0.1","0.2","0.4","0.6"],name:"rho"},
+  yAxis:{type:"value",name:"mean width"},
+  series:[{type:"line",smooth:true,itemStyle:{color:"#D95F0E"},
+    data:[0,0.099,0.190,0.344,0.457]}]});
+
+const ipfaVoi=[["copper_chelation",0.517],["FDX1_knockdown",0.55],
+ ["SLC7A11_inhibition",0.575],["GSH_supplementation",0.60],
+ ["baseline",0.683],["GPX4_inhibition",0.70]];
+echarts.init(document.getElementById("ipfaVoiChart")).setOption({
+  title:{text:"M6 value-of-information: fraction of cells with identified fate",textStyle:{fontSize:13}},
+  tooltip:{trigger:"axis"},grid:{left:150,right:30,top:52,bottom:36},
+  xAxis:{type:"value",min:0.45,max:0.75,name:"identified fraction"},
+  yAxis:{type:"category",data:ipfaVoi.map(d=>d[0]),axisLabel:{fontSize:11}},
+  series:[{type:"bar",barWidth:"58%",
+    data:ipfaVoi.map(d=>({value:d[1],
+      itemStyle:{color:d[0]==="GPX4_inhibition"?"#D95F0E":"#2C7FB8"}}))}]});
 
 window.addEventListener("resize",()=>{document.querySelectorAll(".chart").forEach(el=>{
   const inst=echarts.getInstanceByDom(el);if(inst)inst.resize();});});

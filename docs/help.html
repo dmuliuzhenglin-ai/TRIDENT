@@ -54,6 +54,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:13px;text-align:center}
       <a href="#quickstart">Quick start</a>
       <a href="#output">Output</a>
       <a href="#interpret">Interpreting results</a>
+      <a href="#ipfa">IPFA algorithm</a>
       <a href="#faq">FAQ</a>
     </nav>
   </div>
@@ -62,7 +63,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:13px;text-align:center}
 <section class="wrap" id="overview">
   <h2>1. Overview</h2>
   <div class="card">
-    <p>TRIDENT reads a single-cell expression matrix and, for every cell, returns three death-mode scores, latent liabilities, absolute susceptibilities, a mutually exclusive probability over the three modes, and a dominant assignment. It also performs counterfactual in-silico interventions. The decision path uses only <code>numpy</code> and <code>pandas</code>; no GPU, server, login or wet-lab experiment is required.</p>
+    <p>TRIDENT reads any cells&times;genes expression matrix (single-cell, bulk-tissue or spatial-spot rows) and, for every row, returns three death-mode scores, latent liabilities, absolute susceptibilities, a mutually exclusive probability over the three modes, and a dominant assignment. It also performs counterfactual in-silico interventions. The decision path uses only <code>numpy</code> and <code>pandas</code>; no GPU, server, login or wet-lab experiment is required. The engine is disease-agnostic; disease datasets are used only as documented use cases.</p>
     <p style="margin-top:10px">Two equivalent ways to run it are supported: a local Python install, or a zero-install <strong>container</strong> (Docker or Podman) that runs identically on Linux, macOS and Windows.</p>
   </div>
 </section>
@@ -127,7 +128,7 @@ demos decide --input examples/sample_expression.csv --raw `
       <tr><th style="width:220px">Column</th><th>Meaning</th></tr>
       <tr><td><code>FR_score</code></td><td>Mean within-cell z-score of the ferroptosis signature genes.</td></tr>
       <tr><td><code>cuproptosis_score</code><br><code>disulfidptosis_score</code></td><td>Mean z-scores of the cuproptosis and disulfidptosis signatures.</td></tr>
-      <tr><td><code>LDAM_score</code></td><td>Lipid-droplet accumulation score; <code>0</code> in the standalone CLI without an LDAM annotation layer.</td></tr>
+      <tr><td><code>LDAM_score</code></td><td>Optional auxiliary annotation column retained for schema compatibility (the name is a frozen output-field identifier). It enters the ferroptosis liability when a non-zero annotation is supplied; the standalone CLI sets it to <code>0</code> when no external annotation layer provides it. It is not required to run the core decision on your own matrix.</td></tr>
       <tr><td><code>L_cupro / L_disulf / L_ferro</code></td><td>Relative latent liabilities (log-odds-like contrasts) of each mode against the ferroptosis reference.</td></tr>
       <tr><td><code>abs_suscept_*</code></td><td>Absolute susceptibility per mode, the logistic transform <code>sigmoid(L)</code>; each lies in (0,1) independently.</td></tr>
       <tr><td><code>P_cupro / P_disulf / P_ferro</code></td><td>Softmax probability across the three modes; the three values sum to 1 and are mutually exclusive.</td></tr>
@@ -146,6 +147,27 @@ demos decide --input examples/sample_expression.csv --raw `
       <li><strong>Scores are relative within the matrix.</strong> Because z-scoring is per dataset, a high value means "high relative to the other cells in this file", not an absolute biological threshold. Compare cells within one run, not across differently composed files.</li>
       <li><strong>Interventions are counterfactuals.</strong> The <code>*_interventions.csv</code> file recomputes probabilities after scaling target-gene execution (e.g. FDX1 knockdown, copper chelation, SLC7A11/GPX4 inhibition). A change in <code>dominant_death</code> indicates a predicted mode switch; the magnitude of the probability change quantifies sensitivity. These are model predictions, not measured causal effects.</li>
       <li><strong>Do not over-claim causality.</strong> Cross-sectional expression identifies conditional associations and relative susceptibility, not causal direction. TRIDENT ranks and simulates; it does not prove that a perturbation will cause a death-mode switch in vivo.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap" id="ipfa">
+  <h2>IPFA: the core algorithm</h2>
+  <div class="card">
+    <p>IPFA (Identifiability-aware Partial Fate Allocation) unifies the package's estimators. It does not force a point label when the fate is not point-identifiable; it returns a structural <em>sharp interval</em> with a calibrated coverage guarantee, and then indicates which perturbation would make the fate identifiable.</p>
+    <h3>Steps</h3>
+    <ul class="notes">
+      <li><strong>Anchor (M1&ndash;M2):</strong> signature scores and a structural discrete-choice model give <code>p_hat = softmax(L)</code>.</li>
+      <li><strong>Sharp identified set (M3):</strong> exact LP extrema <code>[lo, hi]</code> under the simplex, the L1 anchoring budget <code>rho</code>, monotonicity and stoichiometric constraints. This is a mechanistic set, not a Rashomon ensemble.</li>
+      <li><strong>Global consistency (M4):</strong> an LP keeps every cell inside its box while anchoring the population fate shares (mass conservation).</li>
+      <li><strong>Conformal coverage (M5):</strong> an (m+1)-corrected quantile Q expands the box so <code>P(truth in box) &ge; 1&minus;alpha</code> under exchangeability; group conformal handles clustered cells. Without labels only a consistency expansion is given.</li>
+      <li><strong>Minimum identifying experiment (M6):</strong> candidate perturbations are scored by the post-intervention identified fraction and cost; the cheapest intervention reaching the highest identification is recommended.</li>
+    </ul>
+    <h3>Guarantees</h3>
+    <ul class="notes">
+      <li>Sharpness: every value in <code>[lo, hi]</code> is feasible and no value outside is (LP extrema on a compact convex polytope).</li>
+      <li>Finite-sample coverage <code>&ge; 1&minus;alpha</code>, distribution-free beyond exchangeability.</li>
+      <li>On the simulated gold standard the empirical coverage is 0.823/0.900/0.960 at the 0.80/0.90/0.95 targets, with zero LP failures and full anchor nesting.</li>
     </ul>
   </div>
 </section>

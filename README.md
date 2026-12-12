@@ -1,26 +1,47 @@
 # TRIDENT — TRIple Death-mode Estimation and Testing
 
-TRIDENT is a **fully computational, interpretable** framework that turns single-cell
-expression (and, optionally, inferred metabolic fluxes) into a per-cell
-**death-mode decision**: the relative susceptibility to **cuproptosis,
-disulfidptosis and ferroptosis**, together with counterfactual in-silico
-perturbations, observational causal-discovery helpers, distribution-free
-uncertainty quantification and two-sample Mendelian randomization. No wet-lab
-experiment is required.
+TRIDENT is a **disease-agnostic, fully computational, interpretable** regulated
+cell-death (RCD) decision engine. It turns **any cells x genes expression matrix**
+(single-cell, bulk-tissue or spatial-spot rows; optionally augmented with inferred
+metabolic fluxes) into a per-row **death-mode decision**: the relative
+susceptibility to **cuproptosis, disulfidptosis and ferroptosis**, together with
+counterfactual in-silico perturbations, observational causal-discovery helpers,
+distribution-free uncertainty quantification and two-sample Mendelian
+randomization. No wet-lab experiment is required, and no disease label is assumed:
+the disease datasets described below are clearly-labeled **use cases / case
+studies** that demonstrate the engine.
 
-The accompanying study applies TRIDENT to lipid-droplet-accumulating microglia
-(LDAM) across human and mouse datasets and reports an intracellular association
-between ferroptosis defence and cuproptosis susceptibility. Causal direction is
-not identifiable from the cross-sectional data and is stated as a testable
-prediction; population-genetic Mendelian randomization does not support a causal
-effect of circulating iron or copper on epilepsy.
+## Use cases / case studies
+
+TRIDENT is a general RCD decision engine; the disease analyses below are bundled
+**use cases** that demonstrate it on real data. They are not scope restrictions
+and are not required to run the tool on your own matrix.
+
+- **Microglial lipid-droplet accumulation (LDAM) in Alzheimer's-disease brain.**
+  The accompanying study applies TRIDENT to lipid-droplet-accumulating microglia
+  (LDAM) from the human GSE138852 AD-brain scRNA dataset (microglial subset) and
+  the mouse GSE162610 spinal-cord-injury validation cohort, reporting an
+  intracellular association between ferroptosis defence and cuproptosis
+  susceptibility. The same FR–cupro coupling is observed across 23 cell types
+  (20 FDR-significant; 96% positive), which is evidence of broad applicability
+  rather than a microglia-specific finding.
+- **Epilepsy / temporal lobe epilepsy (TLE).** The pipeline also covers
+  status-epilepticus and TLE datasets (GSE301260 rat status-epilepticus Visium,
+  GSE288888 human TLE hippocampus Visium, PXD064519/PXD068312 proteomics,
+  MTBLS8856 TLE brain lipidomics) and FinnGen R10 epilepsy/status-epilepticus GWAS
+  for the MR engine.
+
+Causal direction is not identifiable from the cross-sectional case-study data and
+is stated as a testable prediction; population-genetic Mendelian randomization
+does not support a causal effect of circulating iron or copper on epilepsy.
+These statements describe the bundled case studies, not the engine's general scope.
 
 ## Repository layout
 
 ```
 .
 ├── demos/            Core, importable Python package (the TRIDENT system)
-├── scripts/          Numbered pipeline that reproduces the manuscript analyses
+├── scripts/          Numbered pipeline reproducing the bundled disease case-study (manuscript) analyses
 │   ├── config.py     Single source of all paths (env-var / location inferred)
 │   ├── run_all.ps1   End-to-end Windows driver
 │   └── debug/        One-off probes and exploratory scripts (kept for the record)
@@ -48,9 +69,9 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-To run the **full manuscript pipeline** under `scripts/` (single-cell analysis,
-gradient boosting, SHAP and figure generation), install the extended set
-instead:
+To reproduce the **bundled case-study / manuscript pipeline** under `scripts/`
+(single-cell analysis, gradient boosting, SHAP and figure generation), install
+the extended set instead:
 
 ```bash
 pip install -r requirements-repro.txt
@@ -106,9 +127,9 @@ cf = demos.counterfactual(model.liabilities(),
                           demos.DEFAULT_EXECUTION["copper_chelation"])
 ```
 
-## Reproducing the manuscript
+## Reproducing the bundled case studies (manuscript pipeline)
 
-The numbered scripts in `scripts/` follow the work-package order (WP1–WP13) and
+The numbered scripts in `scripts/` reproduce the disease case studies and follow the work-package order (WP1–WP13) and
 resolve every path through `scripts/config.py`. The repository root is **not**
 hard-coded: it is taken from the `LDAM_ROOT` environment variable if set, and
 otherwise inferred from the location of `config.py`. No script needs editing.
@@ -130,12 +151,14 @@ The `scripts/debug/` files are one-off probes. They are not part of the core
 package and are retained only to document how endpoints and data sources were
 investigated.
 
-## Data acquisition
+## Case-study data acquisition (disease use cases)
 
-Large third-party matrices are not stored in version control. Download each from
-its public source and place it under the target path relative to the repository
-root. The small, curated signature gene lists under `data/reference/genesets/`
-are included in the repository.
+The following large third-party matrices back the bundled disease use cases
+(microglia/LDAM, Alzheimer's-disease brain, spinal-cord injury and epilepsy/TLE);
+they are optional for using the core engine on your own data. They are not stored
+in version control. Download each from its public source and place it under the
+target path relative to the repository root. The small, curated signature gene
+lists under `data/reference/genesets/` are included in the repository.
 
 | Dataset | Target folder | Source |
 | --- | --- | --- |
@@ -161,16 +184,17 @@ $env:OPENGWAS_JWT_PATH = "C:\path\to\your\opengwas_jwt.txt"
 ## Interactive web demo
 
 The online demo is hosted over HTTPS at **https://trident-893.pages.dev/** and
-needs no login or registration. The same zero-backend page is available locally
-at `docs/index.html` (and `examples/TRIDENT_web_demo.html`); it runs entirely in
-the browser. The English help/tutorial, including how to interpret the results,
-is at `docs/help.html`, and the container image is at
-`ghcr.io/dmuliuzhenglin-ai/trident`.
+needs no login or registration. No data is uploaded: everything runs locally in
+the browser (or inside the local container). The same zero-backend page is
+available locally at `docs/index.html` (and
+`examples/TRIDENT_web_demo.html`); it runs entirely in the browser. The English
+help/tutorial, including how to interpret the results, is at `docs/help.html`,
+and the container image is at `ghcr.io/dmuliuzhenglin-ai/trident`.
 
 ## Scope and limits
 
 - Bulk tissue and mixed spatial spots reflect cell-type composition; intracellular
-  death-mode coupling is established on purified single-cell data.
+  death-mode coupling in the case studies is established on purified single-cell data.
 - Observational causal discovery identifies conditional dependencies; edge
   direction can remain non-identifiable without intervention and is reported as
   undirected.
@@ -185,7 +209,7 @@ is at `docs/help.html`, and the container image is at
 The archived code snapshot is permanently deposited on Zenodo and can be cited
 as:
 
-> Zhenglin Liu. dmuliuzhenglin-ai/TRIDENT. Zenodo.
+> Zhenglin Liu. [dmuliuzhenglin-ai/TRIDENT](https://github.com/dmuliuzhenglin-ai/TRIDENT). Zenodo.
 > https://doi.org/10.5281/zenodo.25049966
 
 Citation details for the accompanying manuscript will be added on publication.

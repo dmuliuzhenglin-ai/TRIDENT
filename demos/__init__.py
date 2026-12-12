@@ -18,7 +18,7 @@ notears            : continuous DAG learning under the acyclicity constraint.
 """
 from .model import DeathDecision, sigmoid, softmax, fit_standardizer, apply_standardizer
 from .intervene import counterfactual, DEFAULT_EXECUTION
-from .signatures import score_signatures, human_to_mouse
+from .signatures import score_signatures, human_to_mouse, cp10k_log1p
 from .causal import pc_algorithm, notears
 from .allocation import (constrained_allocation, biochemical_gates,
                          soft_allocation, compare_with_unconstrained)
@@ -53,7 +53,7 @@ __all__ = [
     "DeathDecision", "sigmoid", "softmax",
     "fit_standardizer", "apply_standardizer",
     "counterfactual", "DEFAULT_EXECUTION",
-    "score_signatures", "human_to_mouse",
+    "score_signatures", "human_to_mouse", "cp10k_log1p",
     "pc_algorithm", "notears",
     "constrained_allocation", "biochemical_gates", "soft_allocation",
     "compare_with_unconstrained",
