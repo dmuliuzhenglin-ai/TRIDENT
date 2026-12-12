@@ -1,0 +1,34 @@
+Package: ipfaR
+Type: Package
+Title: R Interface to IPFA (Identifiability-aware Partial Fate Allocation)
+Version: 0.2.0
+Authors@R: c(
+    person(given = "Zhenglin", family = "Liu",
+           role = c("aut", "cre"),
+           email = "dmuluzhenglin@gmail.com",
+           comment = c(ORCID = "0000-0009-1964-8337")),
+    person(given = "Jian", family = "Yin", role = "aut",
+           comment = c(ORCID = "0000-0002-5167-9821")))
+Description: An R interface to the Python IPFA package for single-cell
+    multi-fate allocation with structural sharp partial-identification
+    intervals and conformal finite-sample coverage. Provides an S4 result
+    class and direct methods for Seurat, SingleCellExperiment and
+    SpatialExperiment objects, plus ggplot2 plots. The Python core is
+    invoked through reticulate; matrices convert to numpy and pandas
+    DataFrames convert to R data.frames.
+License: MIT + file LICENSE
+Imports:
+    methods,
+    reticulate,
+    ggplot2,
+    Matrix
+Suggests:
+    Seurat,
+    SeuratObject,
+    SingleCellExperiment,
+    SpatialExperiment,
+    SummarizedExperiment,
+    S4Vectors,
+    testthat
+Encoding: UTF-8
+RoxygenNote: 8.0.0
