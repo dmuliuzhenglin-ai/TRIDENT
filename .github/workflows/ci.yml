@@ -1,0 +1,77 @@
+name: Test Python package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'demos/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Full test suite (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package with optional dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[full]" pytest
+
+      - name: Run pytest
+        run: python -m pytest tests -v
+
+  core-only:
+    name: Core imports without heavy optional dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install core dependencies only
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Verify torch/statsmodels are absent and core IPFA still works
+        run: |
+          python - <<'PY'
+          import sys
+          import numpy as np
+          import demos
+          assert "torch" not in sys.modules
+          assert "statsmodels" not in sys.modules
+          L = np.random.default_rng(0).normal(size=(10, 3))
+          sharp = demos.structural_sharp_set(L, enforce_order=False)
+          assert len(sharp) == 10
+          try:
+              demos.DifferentiableDeathModel(n_features=3)
+              raise AssertionError("expected ImportError")
+          except ImportError:
+              pass
+          print("core-only isolation OK", demos.__version__)
+          PY

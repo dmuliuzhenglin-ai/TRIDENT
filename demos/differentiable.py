@@ -22,11 +22,23 @@ replacement for the mechanistic model.
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-import torch
+
+try:
+    import torch
+    _Base = torch.nn.Module
+except ImportError:  # the differentiable companion is optional
+    torch = None
+
+    class _Base:  # placeholder so the module still imports without PyTorch
+        pass
 
 
-class DifferentiableDeathModel(torch.nn.Module):
+class DifferentiableDeathModel(_Base):
     def __init__(self, n_features: int, hidden: int = 16, seed: int = 0):
+        if torch is None:
+            raise ImportError(
+                "DifferentiableDeathModel requires PyTorch; install with "
+                "'pip install demos-death[torch]'")
         super().__init__()
         torch.manual_seed(seed)
         self.net = torch.nn.Sequential(

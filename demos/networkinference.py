@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Gene regulatory and intercellular network inference for TRIDENT (WP7).
+Gene regulatory and intercellular network inference for DeMoS (WP7).
 ====================================================================
 Two complementary, dependency-light network analyses on a single-cell
 expression matrix with cell-type labels:

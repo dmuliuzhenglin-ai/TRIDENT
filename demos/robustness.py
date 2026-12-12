@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Hierarchical and robustness inference for TRIDENT (WP7).
+Hierarchical and robustness inference for DeMoS (WP7).
 ======================================================
 Cell-level associations are vulnerable to pseudoreplication: cells are clustered
 within biological samples. This module provides the correct population-level and
@@ -22,8 +22,6 @@ observational data into a randomised intervention.
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-import statsmodels.formula.api as smf
-from statsmodels.sandbox.regression.gmm import IV2SLS
 
 
 def _z(x):
@@ -35,6 +33,7 @@ def _z(x):
 def mixed_effects_model(df: pd.DataFrame, outcome: str, predictor: str,
                         group: str, covariates=None) -> dict:
     """Random-intercept linear mixed model on standardised variables (REML)."""
+    import statsmodels.formula.api as smf
     d = df.copy()
     d["_y"] = _z(d[outcome])
     d["_x"] = _z(d[predictor])
@@ -117,6 +116,7 @@ def lagged_time_analysis(df: pd.DataFrame, outcome: str, predictor: str,
 def iv_2sls(df: pd.DataFrame, outcome: str, treatment: str, instrument: str,
             covariates=None) -> dict:
     """Two-stage least squares with a first-stage weak-instrument F."""
+    from statsmodels.sandbox.regression.gmm import IV2SLS
     d = df.copy()
     y = _z(d[outcome])
     t = _z(d[treatment])

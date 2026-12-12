@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Negative controls and method benchmarking for TRIDENT (WP8).
+Negative controls and method benchmarking for DeMoS (WP8).
 ==========================================================
 Answers two reviewer questions a tool paper must address:
 
   * Is the FR-cupro coupling just a generic "any two gene sets correlate"
     artifact? -> size-matched random gene-set nulls (random_geneset_null,
     two_random_sets_null);
-  * Does the constrained TRIDENT decision add anything over simple signature
+  * Does the constrained DeMoS decision add anything over simple signature
     means, rank (ssGSEA-style) scores or an unconstrained softmax?
     -> method_comparison reports discrimination, signature alignment and
     decision entropy.
@@ -77,7 +77,7 @@ def method_comparison(expr, signatures, real_cupro):
     # 3. unconstrained softmax over three scores
     S = np.column_stack([z(s_cupro), z(s_disulf), z(s_fr)])
     uncon = softmax(S)
-    # 4. TRIDENT constrained: gate disulf where SLC7A11 is absent/low
+    # 4. DeMoS constrained: gate disulf where SLC7A11 is absent/low
     gate = expr["SLC7A11"] > expr["SLC7A11"].quantile(0.25) if "SLC7A11" in expr else pd.Series(True, index=expr.index)
     cons = S.copy()
     cons[~gate.to_numpy(), 1] = -1e3

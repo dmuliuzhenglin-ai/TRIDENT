@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Core mechanistic liability / decision model for TRIDENT."""
+"""Core mechanistic liability / decision model for DeMoS."""
 from __future__ import annotations
 import numpy as np
 import pandas as pd

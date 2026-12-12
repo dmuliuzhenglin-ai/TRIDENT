@@ -5,7 +5,11 @@ import itertools
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
-import torch
+
+try:
+    import torch
+except ImportError:  # NOTEARS is optional; PC needs no torch
+    torch = None
 
 
 # ---------------------------------------------------------------- PC
@@ -98,6 +102,9 @@ def notears(X, lambda1: float = 0.05, h_tol: float = 1e-8) -> pd.DataFrame:
     + L-BFGS. Returns a DataFrame of non-zero directed edges.
     """
     X = np.asarray(X, float)
+    if torch is None:
+        raise ImportError(
+            "notears requires PyTorch; install with 'pip install demos-death[torch]'")
     n, d = X.shape
     Xt = torch.tensor(X, dtype=torch.float64)
     W = torch.zeros(d, d, dtype=torch.float64, requires_grad=True)

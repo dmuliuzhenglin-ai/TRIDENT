@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-TRIDENT - TRIple Death-mode Estimation and Testing
-==================================================
+DeMoS - Death-Mode decision System
+==================================
 A constraint-based, interpretable, fully computational framework that turns
 single-cell expression (and, optionally, metabolic fluxes) into a per-cell
 *death-mode decision*: the relative probability of cuproptosis, disulfidptosis
@@ -47,8 +47,10 @@ from .structural import (structural_table, tradeoff_ols, tradeoff_bounds,
                          tradeoff_kink)
 from .cotransport import (constrained_ot, sinkhorn_ot, stoichiometric_cost,
                           ot_diagnostics, split_fr_groups)
+from .ipfa import (structural_sharp_set, conformalize_sharp, ipfa_fit,
+                   global_consistent_allocation, minimal_identifying_experiment)
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 __all__ = [
     "DeathDecision", "sigmoid", "softmax",
     "fit_standardizer", "apply_standardizer",
@@ -76,4 +78,6 @@ __all__ = [
     "structural_table", "tradeoff_ols", "tradeoff_bounds", "tradeoff_kink",
     "constrained_ot", "sinkhorn_ot", "stoichiometric_cost",
     "ot_diagnostics", "split_fr_groups",
+    "structural_sharp_set", "conformalize_sharp", "ipfa_fit",
+    "global_consistent_allocation", "minimal_identifying_experiment",
 ]

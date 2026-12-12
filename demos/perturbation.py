@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Public perturbation validation for TRIDENT (WP8).
+Public perturbation validation for DeMoS (WP8).
 ==============================================
 Tests the *directional* predictions of the death-mode decision model on
 independent perturbation experiments (e.g. FDX1 knockdown). The model is

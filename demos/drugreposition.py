@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Drug-target repositioning for TRIDENT via the DGIdb GraphQL API (WP7).
+Drug-target repositioning for DeMoS via the DGIdb GraphQL API (WP7).
 ====================================================================
 Maps the FR / cuproptosis / disulfidptosis core genes to known drug
 interactions and ranks repurposing candidates. DGIdb aggregates curated and
