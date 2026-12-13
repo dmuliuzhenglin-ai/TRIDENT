@@ -54,6 +54,14 @@ from .decision import (robust_decision, conformal_risk_control,
 from .ambiguity import (rho_from_bootstrap_anchors, bootstrap_counts_rho)
 from .commitment import (infer_pseudotime, commitment_interval,
                          bootstrap_commitment)
+from .spectest import (permutation_structure_test, constraint_diagnostics,
+                       falsification_frontier, sensitivity_surface,
+                       specification_report)
+from .conditional import (mondrian_conformal, estimate_density_ratio,
+                          weighted_conformal, adaptive_conformal)
+from .sequential import (sequential_experiment_plan, random_experiment_plan,
+                         policy_comparison)
+from .difflp import DifferentiableSharpLayer
 
 __version__ = "0.6.1"
 __all__ = [
@@ -88,4 +96,10 @@ __all__ = [
     "robust_decision", "conformal_risk_control", "zero_one_loss",
     "rho_from_bootstrap_anchors", "bootstrap_counts_rho",
     "infer_pseudotime", "commitment_interval", "bootstrap_commitment",
+    "permutation_structure_test", "constraint_diagnostics",
+    "falsification_frontier", "sensitivity_surface", "specification_report",
+    "mondrian_conformal", "estimate_density_ratio", "weighted_conformal",
+    "adaptive_conformal",
+    "sequential_experiment_plan", "random_experiment_plan", "policy_comparison",
+    "DifferentiableSharpLayer",
 ]
