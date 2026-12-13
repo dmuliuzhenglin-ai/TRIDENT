@@ -52,6 +52,8 @@ from .ipfa import (structural_sharp_set, conformalize_sharp, ipfa_fit,
 from .decision import (robust_decision, conformal_risk_control,
                        zero_one_loss)
 from .ambiguity import (rho_from_bootstrap_anchors, bootstrap_counts_rho)
+from .commitment import (infer_pseudotime, commitment_interval,
+                         bootstrap_commitment)
 
 __version__ = "0.6.1"
 __all__ = [
@@ -85,4 +87,5 @@ __all__ = [
     "global_consistent_allocation", "minimal_identifying_experiment",
     "robust_decision", "conformal_risk_control", "zero_one_loss",
     "rho_from_bootstrap_anchors", "bootstrap_counts_rho",
+    "infer_pseudotime", "commitment_interval", "bootstrap_commitment",
 ]
