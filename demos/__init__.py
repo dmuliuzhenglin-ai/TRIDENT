@@ -49,6 +49,9 @@ from .cotransport import (constrained_ot, sinkhorn_ot, stoichiometric_cost,
                           ot_diagnostics, split_fr_groups)
 from .ipfa import (structural_sharp_set, conformalize_sharp, ipfa_fit,
                    global_consistent_allocation, minimal_identifying_experiment)
+from .decision import (robust_decision, conformal_risk_control,
+                       zero_one_loss)
+from .ambiguity import (rho_from_bootstrap_anchors, bootstrap_counts_rho)
 
 __version__ = "0.6.1"
 __all__ = [
@@ -80,4 +83,6 @@ __all__ = [
     "ot_diagnostics", "split_fr_groups",
     "structural_sharp_set", "conformalize_sharp", "ipfa_fit",
     "global_consistent_allocation", "minimal_identifying_experiment",
+    "robust_decision", "conformal_risk_control", "zero_one_loss",
+    "rho_from_bootstrap_anchors", "bootstrap_counts_rho",
 ]
