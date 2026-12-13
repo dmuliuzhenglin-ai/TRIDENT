@@ -246,3 +246,81 @@ def rho_sensitivity(seed=0, rho_grid=None, **kw):
                      "auc_rashomon": res["auc_rashomon"],
                      "auc_single": res["auc_single"]})
     return pd.DataFrame(rows)
+
+
+# ----------------------------------------------------- shared-confounding stress
+def make_confounded_goldstandard(n=600, K=3, d=12, sigma=3.0,
+                                 frac_hard=0.18, seed=0):
+    """Gold standard with a latent subgroup carrying a *shared* systematic bias.
+
+    The hard subgroup keeps its true label but its features are pushed toward the
+    centre of the next fate, so every feature-trained model inherits the same
+    error. The bias is constant across resampling (it lives in the conditional
+    mean), which is exactly the structure resampling-based certificates cannot see.
+    """
+    rng = np.random.default_rng(seed)
+    X, y, centers = make_goldstandard(n=n, K=K, d=d, sigma=sigma, seed=seed)
+    hard = rng.choice(n, size=int(n * frac_hard), replace=False)
+    for i in hard:
+        wrong = (y[i] + 1) % K
+        X[i] = centers[wrong] + rng.normal(scale=sigma * 0.4, size=d)
+    return X, y, hard
+
+
+def confounding_stress_test(n=600, sigma=3.0, frac_hard=0.18, tolerance=0.08,
+                            rho_grid=None, seed=0, cv=4, calib_confidence=0.9):
+    """Empirical companion to theorem T10: confident-but-wrong under shared bias.
+
+    Fits the CV-admitted ensemble on a confounded gold standard and reports, over
+    a budget grid, the fraction of errors that the structural certificate still
+    endorses (``confident_wrong``) and the fraction of cells certified. The
+    Rashomon infimum and the bootstrap-calibrated budget are returned so the
+    resampling blind spot is visible directly: the bootstrap budget stays small
+    while only a much wider (externally informed) budget removes confident errors.
+    """
+    X, y, _ = make_confounded_goldstandard(
+        n=n, sigma=sigma, frac_hard=frac_hard, seed=seed)
+    half = n // 2
+    Xtr, ytr, Xte, yte = X[:half], y[:half], X[half:], y[half:]
+    K = len(np.unique(y))
+
+    admitted, _, _ = build_admitted_ensemble(
+        Xtr, ytr, tolerance=tolerance, cv=cv)
+    p0 = admitted["LDA"].predict_proba(Xte)
+    kstar = p0.argmax(axis=1)
+    err = (kstar != yte)
+
+    ens_margins = [_decision_margin(p0, kstar)]
+    for name, mdl in admitted.items():
+        if name != "LDA":
+            ens_margins.append(_decision_margin(mdl.predict_proba(Xte), kstar))
+    fm = np.vstack(ens_margins).min(axis=0)
+    rash_cw = float(((fm > 0) & err).sum() / max(err.sum(), 1))
+
+    L0 = _logits(p0)
+    boot_L = bootstrap_anchor_logits(Xtr, ytr, Xte, n_boot=8, seed=seed)
+    rho_boot, _ = rho_from_bootstrap_anchors(
+        boot_L, L_ref=L0, confidence=calib_confidence)
+
+    if rho_grid is None:
+        rho_grid = (0.30, 0.45, 0.60, 0.75, 0.90, 1.00)
+    rows = []
+    for rho in rho_grid:
+        sharp = structural_sharp_set(L0, rho=float(rho), enforce_order=False)
+        lo = sharp[[f"sharp_lo_{x}" for x in _FATE[:K]]].to_numpy(float)
+        hi = sharp[[f"sharp_hi_{x}" for x in _FATE[:K]]].to_numpy(float)
+        lo_k = lo[np.arange(len(kstar)), kstar]
+        hi_other = hi.copy()
+        hi_other[np.arange(len(kstar)), kstar] = -np.inf
+        sm = lo_k - hi_other.max(axis=1)
+        rows.append({
+            "rho": float(rho),
+            "confident_wrong": float(((sm > 0) & err).sum() / max(err.sum(), 1)),
+            "certified_fraction": float((sm > 0).mean())})
+    return {
+        "stress_curve": pd.DataFrame(rows),
+        "rashomon_confident_wrong": rash_cw,
+        "rho_bootstrap": float(rho_boot),
+        "error_rate": float(err.mean()),
+        "error_flag": err.astype(int),
+        "rashomon_margin": fm}

@@ -64,7 +64,8 @@ from .sequential import (sequential_experiment_plan, random_experiment_plan,
 from .difflp import DifferentiableSharpLayer
 from .certbench import (make_goldstandard, build_admitted_ensemble,
                         run_certification_experiment, replicate_study,
-                        summarize_replicates, rho_sensitivity)
+                        summarize_replicates, rho_sensitivity,
+                        make_confounded_goldstandard, confounding_stress_test)
 
 __version__ = "0.6.1"
 __all__ = [
@@ -108,4 +109,5 @@ __all__ = [
     "make_goldstandard", "build_admitted_ensemble",
     "run_certification_experiment", "replicate_study",
     "summarize_replicates", "rho_sensitivity",
+    "make_confounded_goldstandard", "confounding_stress_test",
 ]
