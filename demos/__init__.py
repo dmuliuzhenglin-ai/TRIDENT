@@ -62,6 +62,9 @@ from .conditional import (mondrian_conformal, estimate_density_ratio,
 from .sequential import (sequential_experiment_plan, random_experiment_plan,
                          policy_comparison)
 from .difflp import DifferentiableSharpLayer
+from .certbench import (make_goldstandard, build_admitted_ensemble,
+                        run_certification_experiment, replicate_study,
+                        summarize_replicates, rho_sensitivity)
 
 __version__ = "0.6.1"
 __all__ = [
@@ -102,4 +105,7 @@ __all__ = [
     "adaptive_conformal",
     "sequential_experiment_plan", "random_experiment_plan", "policy_comparison",
     "DifferentiableSharpLayer",
+    "make_goldstandard", "build_admitted_ensemble",
+    "run_certification_experiment", "replicate_study",
+    "summarize_replicates", "rho_sensitivity",
 ]
