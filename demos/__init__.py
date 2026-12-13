@@ -66,6 +66,10 @@ from .certbench import (make_goldstandard, build_admitted_ensemble,
                         run_certification_experiment, replicate_study,
                         summarize_replicates, rho_sensitivity,
                         make_confounded_goldstandard, confounding_stress_test)
+from .realdata import (load_gene_by_cell_csv, align_labels, anchor_logits,
+                       anchor_logits_from_scores, certify_logits,
+                       real_certification, condition_consistency,
+                       cross_cohort_anchor)
 
 __version__ = "0.6.1"
 __all__ = [
@@ -110,4 +114,7 @@ __all__ = [
     "run_certification_experiment", "replicate_study",
     "summarize_replicates", "rho_sensitivity",
     "make_confounded_goldstandard", "confounding_stress_test",
+    "load_gene_by_cell_csv", "align_labels", "anchor_logits",
+    "anchor_logits_from_scores", "certify_logits", "real_certification",
+    "condition_consistency", "cross_cohort_anchor",
 ]
