@@ -1,7 +1,7 @@
 Package: ipfaR
 Type: Package
 Title: R Interface to IPFA (Identifiability-aware Partial Fate Allocation)
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: c(
     person(given = "Zhenglin", family = "Liu",
            role = c("aut", "cre"),

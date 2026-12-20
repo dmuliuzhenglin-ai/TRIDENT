@@ -1,3 +1,14 @@
+# ipfaR 0.4.0
+
+* Added the T10-b external-information rescue interface:
+  `rescue_study`, `rescue_replicates`, `rescue_evaluate_curve`,
+  `rescue_constant_offset` and `negative_control_offset`. These quantify how a
+  matched negative-control moment anchors the lower bound that passive
+  bootstrap/Rashomon certificates miss, include a mismatched control as an
+  identification-assumption failure, and report an independent-cohort
+  ambiguity floor plus an oracle ceiling.
+* Testthat coverage for the rescue wrappers.
+
 # ipfaR 0.3.0
 
 * Added R wrappers for the **certbench** certification-discrimination

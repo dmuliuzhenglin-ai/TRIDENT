@@ -6,9 +6,12 @@ scientific core is the Python package `demos`; this package calls it through
 (matrices convert to numpy, pandas DataFrames convert to R `data.frame`s)
 move between languages without rewriting the algorithms.
 
-**Version 0.3.0** completes the R surface for the certification benchmark,
-the T10 shared-confounding stress test, real-cohort certification and
-cross-cohort anchoring, and bundles an example matrix plus a vignette.
+**Version 0.4.0** adds the T10-b external-information rescue study
+(matched negative-control anchoring, mismatched-control failure case,
+independent-cohort budget floor and oracle ceiling). 0.3.0 completed the R
+surface for the certification benchmark, the T10 shared-confounding stress
+test, real-cohort certification and cross-cohort anchoring, and bundled an
+example matrix plus a vignette.
 
 ## Installation
 
@@ -102,6 +105,25 @@ st$rho_bootstrap
 
 Related: `certbench_goldstandard`, `certbench_confounded`,
 `certbench_admitted`, `certbench_summary`, `certbench_rho_sensitivity`.
+
+### T10-b external-information rescue
+
+A shared constant bias is invisible to bootstrap refits. A matched
+negative-control moment estimates and removes the offset for the affected
+batch/condition; a deliberately mismatched control shows what happens when
+the shared-bias assumption fails:
+
+```r
+one <- rescue_study(n = 800, logit_shift = 2.2, rho_work = 0.6)
+one$curves
+one$nc_recovery_cos
+
+rep <- rescue_replicates(n_reps = 30)
+rep$summary$paired$nc_minus_uncorrected_cer
+```
+
+Related: `rescue_replicates`, `rescue_evaluate_curve`,
+`negative_control_offset`, `rescue_constant_offset`.
 
 ## Real cohorts and external anchoring
 
