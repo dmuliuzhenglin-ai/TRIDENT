@@ -4,7 +4,12 @@
 \alias{structural_sharp_set}
 \title{M3: structural sharp identified set (exact LP extrema).}
 \usage{
-structural_sharp_set(L, rho = 0.3, order_margin = 0.5)
+structural_sharp_set(
+  L,
+  rho = 0.3,
+  order_margin = 0.5,
+  solver = c("highs", "lpsolve")
+)
 }
 \arguments{
 \item{L}{n x K matrix of latent liabilities.}
@@ -12,6 +17,11 @@ structural_sharp_set(L, rho = 0.3, order_margin = 0.5)
 \item{rho}{Structural ambiguity budget (L1 mass).}
 
 \item{order_margin}{Liability gap threshold for structural ordering.}
+
+\item{solver}{LP backend: \code{"highs"} (default, Python/SciPy via
+reticulate) or \code{"lpsolve"} (native R via \pkg{lpSolveAPI}, no Python
+solver). Both solve the same polytope and are dual-verified; see
+\code{\link{structural_sharp_set_lpsolve}}.}
 }
 \value{
 R data.frame of anchor probabilities and sharp intervals.

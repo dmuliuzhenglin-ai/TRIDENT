@@ -1,7 +1,7 @@
 Package: ipfaR
 Type: Package
 Title: R Interface to IPFA (Identifiability-aware Partial Fate Allocation)
-Version: 0.4.0
+Version: 0.5.0
 Authors@R: c(
     person(given = "Zhenglin", family = "Liu",
            role = c("aut", "cre"),
@@ -17,7 +17,9 @@ Description: An R interface to the Python IPFA package for single-cell
     certbench discrimination benchmark, the T10 shared-confounding stress
     test, real-cohort structural certification and cross-cohort anchoring.
     The Python core is invoked through reticulate; matrices convert to numpy
-    and pandas DataFrames convert to R data.frames.
+    and pandas DataFrames convert to R data.frames. An optional pure-R LP
+    backend (lpSolveAPI) solves the M3 sharp-set and M4 global-allocation
+    programs without the Python/HiGHS solver and is dual-verified against it.
 License: MIT + file LICENSE
 Imports:
     methods,
@@ -33,7 +35,8 @@ Suggests:
     S4Vectors,
     testthat,
     knitr,
-    rmarkdown
+    rmarkdown,
+    lpSolveAPI
 VignetteBuilder: knitr
 Encoding: UTF-8
 RoxygenNote: 8.0.0

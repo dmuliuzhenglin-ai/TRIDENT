@@ -6,7 +6,10 @@ scientific core is the Python package `demos`; this package calls it through
 (matrices convert to numpy, pandas DataFrames convert to R `data.frame`s)
 move between languages without rewriting the algorithms.
 
-**Version 0.4.0** adds the T10-b external-information rescue study
+**Version 0.5.0** adds an optional pure-R LP backend (`lpSolveAPI`) for the M3
+sharp set and M4 global allocation, dual-verified against the default
+Python/HiGHS solver (M3 extrema agree to `3e-16`; M4 optimum/feasibility to
+`5e-15`). **0.4.0** added the T10-b external-information rescue study
 (matched negative-control anchoring, mismatched-control failure case,
 independent-cohort budget floor and oracle ceiling). 0.3.0 completed the R
 surface for the certification benchmark, the T10 shared-confounding stress
@@ -145,9 +148,29 @@ cross_cohort_anchor(cert$per_rho,
 Score-only cohorts use `anchor_logits_from_scores()`; metadata alignment uses
 `align_labels()`.
 
+## LP backends
+
+The M3 and M4 linear programs default to the Python/SciPy HiGHS solver. An
+optional pure-R backend via
+[`lpSolveAPI`](https://cran.r-project.org/package=lpSolveAPI) is available when
+the Python runtime is absent or as an independent solver cross-check:
+
+```r
+sharp_hi <- structural_sharp_set(L, rho = 0.6, solver = "highs")    # default
+sharp_r  <- structural_sharp_set(L, rho = 0.6, solver = "lpsolve")  # pure R
+alloc_r  <- global_consistent_allocation(sharp_hi, solver = "lpsolve")
+```
+
+Both backends return the same M3 extrema and the same M4 optimal objective and
+feasibility. The M4 allocation vector can differ between optimal vertices
+because the total-L1 solution is degenerate; that is expected, not numerical
+disagreement. The reproducible comparison is in
+`scripts/run_lpsolve_dual_check.R` (`results/lpsolve_dual_check.csv`).
+
 ## Other helpers
 
 `specification_report`, `estimate_density_ratio`, `zero_one_loss`,
+`structural_sharp_set_lpsolve`, `global_allocation_lpsolve`,
 `structural_sharp_set`, `conformalize_sharp`, `global_consistent_allocation`,
 `minimal_identifying_experiment`, `install_ipfa`.
 

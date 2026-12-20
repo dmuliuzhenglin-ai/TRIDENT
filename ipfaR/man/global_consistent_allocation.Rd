@@ -4,12 +4,21 @@
 \alias{global_consistent_allocation}
 \title{M4: globally mass-consistent allocation within the per-cell sharp boxes.}
 \usage{
-global_consistent_allocation(sharp, global_pi = NULL, tol = 0.02)
+global_consistent_allocation(
+  sharp,
+  global_pi = NULL,
+  tol = 0.02,
+  solver = c("highs", "lpsolve")
+)
 }
 \arguments{
 \item{global_pi}{Optional target population fate shares.}
 
 \item{tol}{Tolerance on the global share constraint.}
+
+\item{solver}{LP backend: \code{"highs"} (default, Python/SciPy) or
+\code{"lpsolve"} (native R); see
+\code{\link{global_allocation_lpsolve}}.}
 }
 \value{
 A list with the reconciled matrix and diagnostics.

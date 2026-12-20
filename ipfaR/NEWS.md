@@ -1,3 +1,21 @@
+# ipfaR 0.5.0
+
+* Added an optional **pure-R LP backend** for the M3 sharp identified set and
+  M4 global allocation via \pkg{lpSolveAPI}:
+  `structural_sharp_set_lpsolve` and `global_allocation_lpsolve`. The existing
+  `structural_sharp_set()` and `global_consistent_allocation()` gain a
+  `solver = c("highs", "lpsolve")` argument; the default remains the
+  Python/SciPy HiGHS path, so existing numerical output is unchanged.
+* Dual-solver verification over five seeds, two anchor regimes and five
+  budgets: M3 per-cell extrema agree to within `3.3e-16`, and M4 optimal L1
+  objective/feasibility to within `5.3e-15`. The M4 allocation vector can
+  differ between solvers under L1 optimum degeneracy while attaining the same
+  objective; this is reported rather than treated as an error. See
+  `scripts/run_lpsolve_dual_check.R` and `results/lpsolve_dual_check.csv`.
+* testthat coverage for the native backend and HiGHS cross-check (35
+  expectations; Python-dependent comparisons skip when the Python core is
+  unavailable).
+
 # ipfaR 0.4.0
 
 * Added the T10-b external-information rescue interface:
