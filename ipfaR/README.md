@@ -2,12 +2,13 @@
 
 R interface to **IPFA (Identifiability-aware Partial Fate Allocation)**. The
 scientific core is the Python package `demos`; this package calls it through
-[reticulate](https://rstudio.github.io/reticulate/), so you get native R
-objects (matrices convert to numpy, pandas DataFrames convert to R
-`data.frame`s) without rewriting the algorithms.
+[reticulate](https://rstudio.github.io/reticulate/), so native R objects
+(matrices convert to numpy, pandas DataFrames convert to R `data.frame`s)
+move between languages without rewriting the algorithms.
 
-Version 0.2.0 adds a native R workflow: an **`IpfaResult` S4 class**, direct
-methods for the standard single-cell containers, and **ggplot2** plots.
+**Version 0.3.0** completes the R surface for the certification benchmark,
+the T10 shared-confounding stress test, real-cohort certification and
+cross-cohort anchoring, and bundles an example matrix plus a vignette.
 
 ## Installation
 
@@ -15,22 +16,28 @@ methods for the standard single-cell containers, and **ggplot2** plots.
 
 ```r
 install.packages("reticulate")      # if not already installed
-reticulate::py_install("demos-death", pip = TRUE)
+install_ipfa()                      # installs the matching Python core
 ```
 
-If `demos` is a local project rather than a PyPI package, point R at its
-parent directory before loading:
+If `demos` is a local checkout rather than an installed package, point R at
+its parent directory before loading:
 
 ```r
 options(ipfa.pythonpath = "D:/LDAM_Metabolism")
 ```
 
-2. Install this package from the local folder:
+2. Install this package from source:
 
 ```r
-# from a shell (with R on PATH): R CMD INSTALL ipfaR
-# or from R:
+# shell:  R CMD INSTALL ipfaR
+# or R:
 install.packages("path/to/ipfaR", repos = NULL, type = "source")
+```
+
+A getting-started vignette is included:
+
+```r
+browseVignettes("ipfaR")
 ```
 
 ## Quick start — single-cell containers
@@ -41,47 +48,86 @@ The same `ipfa()` call works on a base matrix, a **Seurat** object, a
 ```r
 library(ipfaR)
 
-# Seurat (assay/layer are optional; metadata columns supply labels/groups)
 res <- ipfa(seurat_obj, layer = "data",
             label_col = "condition", group_col = "sample",
             rho = 0.30, alpha = 0.10)
-
-# SingleCellExperiment / SpatialExperiment
-res <- ipfa(sce_object, label_col = "condition")
-res <- ipfa(spatial_object)          # spatial coordinates are captured
 res
-```
 
-`res` is an `IpfaResult`. Accessors:
-
-```r
 ipfaSharp(res)        # anchor probabilities + sharp lo/hi intervals
 ipfaConformal(res)    # calibration table, Q, target/empirical coverage
 ipfaGlobal(res)       # mass-consistent reconciliation + diagnostics
 ipfaVoi(res)          # experiment ranking + recommendation
 ipfaFates(res)        # fate labels
-ipfaCellIds(res)      # cell/spot identifiers
-ipfaSpatial(res)      # spatial coordinates
 ```
 
-## Plots (ggplot2, save as vector PDF)
+Save vector ggplot output:
 
 ```r
-library(ggplot2)
-autoplot(res, type = "width")      # sharp interval width per cell
-autoplot(res, type = "interval")   # anchor with lo/hi for one fate
-autoplot(res, type = "coverage")   # target vs empirical coverage
-autoplot(res, type = "voi")        # value-of-information ranking
-autoplot(res, type = "spatial")    # width mapped on spot coordinates
-
-ggsave("ipfa_width.pdf", autoplot(res, type = "width"), width = 7, height = 6)
+ggsave("ipfa_width.pdf", autoplot(res, type = "width"),
+       width = 7, height = 6)
 ```
 
-## Low-level API
+## Robust decisions and calibrated ambiguity
 
-The original wrappers remain available: `ipfa_fit`, `structural_sharp_set`,
-`conformalize_sharp`, `global_consistent_allocation`,
-`minimal_identifying_experiment` and `install_ipfa`.
+```r
+sharp <- ipfaSharp(res)
+
+rd  <- robust_decision(sharp, use_regret = TRUE)          # minimax action/loss
+crc <- conformal_risk_control(sharp, y = y, alpha = 0.1) # risk control
+rho <- bootstrap_counts_rho(counts, n_boot = 100)        # data-driven budget
+```
+
+Pseudotime commitment windows, structural falsification tests, conditional /
+adaptive conformal and sequential value of information are also exported:
+`commitment_interval`, `bootstrap_commitment`, `permutation_structure_test`,
+`falsification_frontier`, `mondrian_conformal`, `weighted_conformal`,
+`adaptive_conformal`, `sequential_experiment_plan`, `policy_comparison`.
+
+## Certification benchmark and T10 stress test
+
+Controlled Gaussian gold standards compare the single-model margin, the
+label-free Rashomon infimum and the L1-anchored structural margin:
+
+```r
+one <- certbench_run(n = 600, cv = 5)
+one$auc_single; one$auc_rashomon; one$auc_structural
+
+rep <- certbench_replicate(n_reps = 50)
+rep$summary$paired$structural_minus_rashomon
+
+st <- certbench_stress(n = 600, cv = 4)   # shared constant-bias (T10)
+st$stress_curve
+st$rho_bootstrap
+```
+
+Related: `certbench_goldstandard`, `certbench_confounded`,
+`certbench_admitted`, `certbench_summary`, `certbench_rho_sensitivity`.
+
+## Real cohorts and external anchoring
+
+```r
+counts <- load_gene_by_cell_csv("gene_by_cell.csv")
+L      <- anchor_logits(counts)
+cert   <- certify_logits(L, rho_grid = c(0.3, 0.5, 0.7, 0.9))
+cert$per_rho
+
+condition_consistency(cert, rho = 0.3, labels = condition,
+                      label_col = "condition")
+
+# an independent cohort's non-identification rate sets a budget floor (T10-b)
+cross_cohort_anchor(cert$per_rho,
+                    external_fraction = 0.507,
+                    external_label = "mouse-uninjured")
+```
+
+Score-only cohorts use `anchor_logits_from_scores()`; metadata alignment uses
+`align_labels()`.
+
+## Other helpers
+
+`specification_report`, `estimate_density_ratio`, `zero_one_loss`,
+`structural_sharp_set`, `conformalize_sharp`, `global_consistent_allocation`,
+`minimal_identifying_experiment`, `install_ipfa`.
 
 ## License
 

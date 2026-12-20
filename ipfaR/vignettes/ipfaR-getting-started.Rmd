@@ -1,0 +1,143 @@
+---
+title: "Getting started with ipfaR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with ipfaR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+# All executable chunks are gated off because they call the Python IPFA core
+# through reticulate. On a machine with the `demos` package and its Python
+# dependencies configured, change eval to TRUE (or run interactively).
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+## What ipfaR provides
+
+`ipfaR` is the R interface to **IPFA** — Identifiability-aware Partial Fate
+Allocation for single-cell multi-fate decisions. From a cell-by-gene count
+matrix (or a Seurat / SingleCellExperiment / SpatialExperiment object) it
+returns:
+
+* a point liability anchor and per-fate probabilities;
+* **sharp linear-programming identified intervals** under an explicit L1
+  ambiguity budget `rho` and mechanistic ordering constraints;
+* globally mass-consistent allocation and distribution-free conformal boxes;
+* robust minimax decisions, data-driven bootstrap calibration of `rho`,
+  pseudotime commitment intervals, and value-of-information experiments;
+* the **certbench / T10** discrimination and shared-confounding stress tests;
+* structural certification on real cohorts and cross-cohort anchoring.
+
+The numerical core is Python (`demos`), invoked through **reticulate**.
+
+## Installation and Python setup
+
+```r
+# install the Python core once (creates/uses a suitable Python environment)
+install_ipfa()
+
+# or point an existing Python at a local checkout of the project:
+options(ipfa.pythonpath = "D:/LDAM_Metabolism")
+```
+
+## Quick start from a count matrix
+
+The package bundles a small example matrix:
+
+```r
+library(ipfaR)
+
+csv <- system.file("extdata", "sample_expression.csv", package = "ipfaR")
+counts <- read.csv(csv, row.names = 1)
+
+fit <- ipfa(counts, raw = TRUE, rho = 0.30)
+fit
+
+sharp <- ipfaSharp(fit)     # sharp_lo_*/sharp_hi_*/sharp_width_* columns
+head(sharp)
+
+autoplot(fit)              # ggplot summary of the sharp boxes
+```
+
+For Seurat / SingleCellExperiment objects, pass the object directly; `ipfa()`
+dispatches on the container and writes the result back where requested.
+
+## Calibrating the ambiguity budget
+
+The default `rho = 0.30` is a conservative prior. A data-driven value can be
+obtained by multinomial count bootstrap (or from bootstrap anchor logits):
+
+```r
+rho_hat <- bootstrap_counts_rho(counts, n_boot = 100, confidence = 0.9)
+rho_hat$rho
+head(rho_hat$table)
+```
+
+## Robust decisions and conformal risk control
+
+```r
+rd <- robust_decision(sharp, use_regret = TRUE)
+head(rd[, c("robust_action", "worst_case_loss", "abstain")])
+
+y <- max.col(as.matrix(sharp[, c("P_cupro", "P_disulf", "P_ferro")])) - 1L
+crc <- conformal_risk_control(sharp, y = y, alpha = 0.1)
+```
+
+## Certbench and the T10 limit
+
+Compare the single-model margin, the label-free Rashomon infimum and the
+anchored structural margin on a controlled gold standard:
+
+```r
+one <- certbench_run(n = 600, cv = 5)
+one$auc_single
+one$auc_rashomon
+one$auc_structural
+
+rep <- certbench_replicate(n_reps = 50)
+rep$summary$paired$structural_minus_rashomon
+
+stress <- certbench_stress(n = 600, cv = 4)
+stress$stress_curve
+stress$rho_bootstrap
+```
+
+The T10 stress test shows how a shared constant conditional-mean bias stays
+invisible to resampling: the passive bootstrap budget rises but may not remove
+confident errors, motivating external information (a negative control, an
+independent cohort, or an intervention).
+
+## Real-cohort certification and external anchoring
+
+```r
+L <- anchor_logits(counts)
+cert <- certify_logits(L, rho_grid = c(0.3, 0.5, 0.7, 0.9))
+cert$per_rho
+
+labels <- rep(c("high_LDAM", "low_LDAM"), length.out = nrow(L))
+condition_consistency(cert, rho = 0.3, labels = labels,
+                      label_col = "stratum")
+
+# an independent cohort's non-identified fraction supplies a budget floor
+cross_cohort_anchor(cert$per_rho,
+                    external_fraction = 0.507,
+                    external_label = "mouse-uninjured")
+```
+
+## Further layers
+
+* `commitment_interval`, `infer_pseudotime`, `bootstrap_commitment` — fate
+  commitment windows along a trajectory.
+* `permutation_structure_test`, `falsification_frontier`,
+  `sensitivity_surface`, `specification_report` — falsification diagnostics.
+* `mondrian_conformal`, `weighted_conformal`, `adaptive_conformal`,
+  `estimate_density_ratio` — conditional and drift-aware coverage.
+* `sequential_experiment_plan`, `policy_comparison` — sequential value of
+  information.
+* `dsharp_layer` — a differentiable soft sharp layer for representation
+  learning (exact LP bounds still come from the HiGHS-backed solver).
+
+See the individual help pages (`?certbench_run`, `?certify_logits`, ...) for
+argument-level details.
